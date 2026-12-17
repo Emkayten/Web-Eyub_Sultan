@@ -1,0 +1,49 @@
+/* static/css/raumvermietung.css */
+
+.raumvermietung-container {
+  max-width: 600px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background-color: #fffaf4;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.raumvermietung-container h1 {
+  text-align: center;
+  color: #5c3d2e;
+  margin-bottom: 2rem;
+}
+
+.raumvermietung-form label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.3rem;
+  color: #5c3d2e;
+}
+
+.raumvermietung-form input {
+  width: 100%;
+  padding: 0.6rem;
+  margin-bottom: 1.2rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.raumvermietung-form button {
+  width: 100%;
+  padding: 0.8rem;
+  background-color: #d3aa7f;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.raumvermietung-form button:hover {
+  background-color: #c3986f;
+}

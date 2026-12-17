@@ -1,0 +1,31 @@
+{% extends 'adminpanel/adminpanel_base.html' %}
+
+{% block admin_content %}
+<h1>Raumvermietung – Anfragen</h1>
+{% include "adminpanel/_filter.html" %}
+<p class="hinweis">Zeile anklicken, um alle Angaben zu sehen.</p>
+<div class="table-wrapper">
+<table>
+  <tr><th>Name</th><th>Kontakt</th><th>Anlass</th><th>Wunschtermin</th><th>Gäste</th><th>Status</th><th>Aktionen</th></tr>
+  {% for obj in objects %}
+  <tr class="klickbar" data-detail-modal="detail-modal"
+      data-name="{{ obj.name }}" data-email="{{ obj.email }}" data-telefon="{{ obj.telefonnummer }}"
+      data-anlass="{{ obj.anlass }}"
+      data-termin="{{ obj.wunschdatum|date:'d.m.Y'|default:'' }}{% if obj.uhrzeit_von %} {{ obj.uhrzeit_von|time:'H:i' }}{% endif %}{% if obj.uhrzeit_bis %}–{{ obj.uhrzeit_bis|time:'H:i' }}{% endif %}"
+      data-gaeste="{{ obj.anzahl_gaeste }}" data-nachricht="{{ obj.nachricht }}"
+      data-datum="{{ obj.erstellt_am|date:'d.m.Y H:i' }}">
+    <td>{{ obj.name }}</td>
+    <td><a href="mailto:{{ obj.email }}">{{ obj.email }}</a><br>{{ obj.telefonnummer }}</td>
+    <td>{{ obj.anlass|default:"–" }}</td>
+    <td>{{ obj.wunschdatum|date:"d.m.Y"|default:"–" }}</td>
+    <td>{{ obj.anzahl_gaeste }}</td>
+    <td>{% if obj.bearbeitet %}✔️ erledigt{% else %}offen{% endif %}</td>
+    <td class="aktionen">{% include "adminpanel/_inbox_aktionen.html" %}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7">Keine Anfragen.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% include "adminpanel/_detail_modal.html" with modal_id="detail-modal" felder=detail_felder %}
+{% endblock %}

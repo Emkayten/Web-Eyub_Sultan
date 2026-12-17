@@ -1,0 +1,19 @@
+{% extends 'adminpanel/adminpanel_base.html' %}
+
+{% block admin_content %}
+<h1>Willkommen, {{ user.get_username }}</h1>
+{% if karten %}
+  <h2>Offene Anfragen</h2>
+  <div class="dashboard-karten">
+    {% for titel, url_name, anzahl in karten %}
+      <a class="dashboard-karte{% if anzahl %} hat-offene{% endif %}" href="{% url url_name %}">
+        <span class="dashboard-zahl">{{ anzahl }}</span>
+        <span class="dashboard-titel">{{ titel }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+<p>Wählen Sie links einen Bereich aus.</p>
+<p class="hinweis-box">Datenschutz: Erledigte Anfragen und Mitgliedsanträge bitte löschen, sobald sie nicht mehr benötigt werden
+  (Mitgliedsanträge erst nach Übernahme in die Mitgliederverwaltung).</p>
+{% endblock %}

@@ -7,6 +7,10 @@ class Neuigkeit(models.Model):
     bild = models.ImageField(upload_to='neuigkeiten_bilder/', blank=True, null=True)
     erstellt_am = models.DateTimeField(default=timezone.now)
 
+    class Meta:
+        verbose_name = "Neuigkeit"
+        verbose_name_plural = "Neuigkeiten"
+        ordering = ["-erstellt_am"]
 
     def __str__(self):
         return self.titel
@@ -14,7 +18,7 @@ class Neuigkeit(models.Model):
 class KontaktNachricht(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField()
-    nachricht = models.TextField()
+    nachricht = models.TextField(max_length=5000)
     erstellt_am = models.DateTimeField(auto_now_add=True)
     bearbeitet = models.BooleanField(default=False)
 

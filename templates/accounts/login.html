@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
-
 {% load static %}
+
+{% block title %}Login – {{ block.super }}{% endblock %}
 
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/accounts.css' %}">
@@ -9,18 +10,12 @@
 {% block content %}
 <div class="container login-container">
   <h1>Login</h1>
-  <form method="post">
+  <p class="form-hinweis">Nur für Mitarbeitende der Gemeinde.</p>
+  <form method="post" novalidate>
     {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
     {{ form.as_p }}
     <button type="submit" class="btn btn-primary">Einloggen</button>
   </form>
-  {% if messages %}
-    <ul class="messages">
-        {% for message in messages %}
-        <li>{{ message }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-
 </div>
 {% endblock %}

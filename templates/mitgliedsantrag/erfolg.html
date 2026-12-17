@@ -1,21 +1,24 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block content %}
-<link rel="stylesheet" href="{% static 'mitgliedsantrag/mitgliedsantrag.css' %}">
+{% block title %}Antrag eingegangen – {{ block.super }}{% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/mitgliedsantrag.css' %}">
+{% endblock %}
+
+{% block content %}
 <div class="mitgliedsantrag-erfolg-box">
   <h2 class="mitgliedsantrag-titel">Vielen Dank für Ihren Antrag!</h2>
-  <p class="mitgliedsantrag-hinweis">Ihr Antrag wurde erfolgreich eingereicht und verarbeitet.</p>
+  <p class="mitgliedsantrag-hinweis">Ihr Antrag wurde erfolgreich eingereicht und wird von uns bearbeitet.</p>
 
-  {% if pdf_url %}
-    <a href="{{ pdf_url }}" class="btn-download" download>PDF herunterladen</a>
-  {% else %}
-    <p>Das PDF konnte nicht automatisch erstellt werden.</p>
+  {% if hat_pdf %}
+    <p>Sie können sich eine Kopie Ihres Antrags für Ihre Unterlagen herunterladen (30 Minuten lang verfügbar):</p>
+    <a href="{% url 'mitgliedsantrag_eigenes_pdf' %}" class="btn-download">PDF herunterladen</a>
   {% endif %}
 
   <div class="mitgliedsantrag-zurueck">
-    <a href="{% url 'mitgliedsantrag' %}" class="btn-zurueck">Neuen Antrag ausfüllen</a>
+    <a href="{% url 'startseite' %}" class="btn-zurueck">Zur Startseite</a>
   </div>
 </div>
 {% endblock %}

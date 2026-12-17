@@ -1,77 +1,24 @@
 {% extends 'adminpanel/adminpanel_base.html' %}
 
 {% block admin_content %}
-<h1>Vorstandsverwaltung</h1>
-
-{% if messages %}
-  <ul class="messages">
-    {% for message in messages %}
-      <li>{{ message }}</li>
-    {% endfor %}
-  </ul>
-{% endif %}
-
-<h2>Alle Mitglieder</h2>
+<h1>Vorstand &amp; Beauftragte</h1>
+<div class="table-wrapper">
 <table>
-  <tr>
-    <th>Name</th>
-    <th>Aufgabe</th>
-    <th>Rolle</th>
-    <th>Geschlecht</th>
-    <th>Bild</th>
-    <th>Aktionen</th>
-  </tr>
-  {% for m in mitglieder %}
-  <tr>
-    <td>{{ m.name }}</td>
-    <td>{{ m.aufgabe|truncatewords:10 }}</td>
-    <td>{{ m.get_rolle_display }}</td>
-    <td>{{ m.get_geschlecht_display }}</td>
-    <td>
-      {% if m.bild %}
-        <a href="{{ m.bild.url }}" target="_blank">Bild öffnen</a>
-      {% else %}
-        Kein Bild
-      {% endif %}
-    </td>
-    <td>
-      <form method="post" style="display: inline;">
-        {% csrf_token %}
-        <input type="hidden" name="delete_id" value="{{ m.id }}">
-        <button type="submit" class="btn btn-secondary">Löschen</button>
-      </form>
-    </td>
+  <tr><th>Name</th><th>Aufgabe</th><th>Rolle</th><th>Reihenfolge</th><th>Bild</th><th>Aktionen</th></tr>
+  {% for obj in objects %}
+  <tr{% if edit_obj.pk == obj.pk %} class="wird-bearbeitet"{% endif %}>
+    <td>{{ obj.name }}</td>
+    <td>{{ obj.aufgabe|truncatewords:10 }}</td>
+    <td>{{ obj.get_rolle_display }}</td>
+    <td>{{ obj.reihenfolge }}</td>
+    <td>{% if obj.bild %}<a href="{{ obj.bild.url }}" target="_blank">Ansehen</a>{% else %}Standardbild{% endif %}</td>
+    <td class="aktionen">{% include "adminpanel/_crud_aktionen.html" %}</td>
   </tr>
   {% empty %}
   <tr><td colspan="6">Keine Mitglieder vorhanden.</td></tr>
   {% endfor %}
 </table>
-
-<h2>Neues Mitglied anlegen</h2>
-<form method="post" enctype="multipart/form-data">
-  {% csrf_token %}
-  <label>Name:</label>
-  <input type="text" name="name" required>
-
-  <label>Aufgabe:</label>
-  <input type="text" name="aufgabe" required>
-
-  <label>Rolle:</label>
-  <select name="rolle" required>
-    <option value="leiter">Leiter</option>
-    <option value="verwaltung">Verwaltung</option>
-    <option value="vorstand">Vorstand</option>
-  </select>
-
-  <label>Geschlecht:</label>
-  <select name="geschlecht" required>
-    <option value="maennlich">Männlich</option>
-    <option value="weiblich">Weiblich</option>
-  </select>
-
-  <label>Bild (optional):</label>
-  <input type="file" name="bild">
-
-  <button type="submit" class="btn btn-primary">Hinzufügen</button>
-</form>
+</div>
+<p class="hinweis">Fotos nur mit Einwilligung der abgebildeten Person veröffentlichen.</p>
+{% include "adminpanel/_crud_formular.html" with neu_titel="Neues Mitglied anlegen" %}
 {% endblock %}

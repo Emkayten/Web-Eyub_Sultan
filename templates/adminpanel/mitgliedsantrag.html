@@ -1,50 +1,31 @@
 {% extends 'adminpanel/adminpanel_base.html' %}
 
 {% block admin_content %}
-<h1>Mitgliedsanträge Verwaltung</h1>
-
-{% if messages %}
-  <ul class="messages">
-    {% for message in messages %}
-      <li>{{ message }}</li>
-    {% endfor %}
-  </ul>
-{% endif %}
-
+<h1>Mitgliedsanträge</h1>
+{% include "adminpanel/_filter.html" %}
+<p class="hinweis">Vertrauliche Daten (Bankverbindung, Unterschrift). Das PDF ist nur nach Anmeldung abrufbar.
+  Bitte nach Übernahme in die Mitgliederverwaltung löschen.</p>
+<div class="table-wrapper">
 <table>
-  <tr>
-    <th>Name</th>
-    <th>Mobilnummer</th>
-    <th>Erstellt am</th>
-    <th>PDF</th>
-    <th>Bearbeitet?</th>
-    <th>Aktionen</th>
-  </tr>
-  {% for a in antraege %}
-  <tr>
-    <td>{{ a.name }}</td>
-    <td>{{ a.mobilnummer }}</td>
-    <td>{{ a.erstellt_am|date:"d.m.Y H:i" }}</td>
-    <td>
-      {% if a.pdf_datei %}
-        <a href="{{ a.pdf_datei.url }}" target="_blank">PDF öffnen</a>
-      {% else %}
-        Kein PDF
-      {% endif %}
-    </td>
-    <td>{% if a.bearbeitet %}✔️{% else %}❌{% endif %}</td>
-    <td>
-      <form method="post" style="display: inline;">
-        {% csrf_token %}
-        <input type="hidden" name="mark_id" value="{{ a.id }}">
-        <button type="submit" class="btn btn-secondary">
-          {% if a.bearbeitet %}Als unbearbeitet markieren{% else %}Als bearbeitet markieren{% endif %}
-        </button>
-      </form>
-    </td>
+  <tr><th>Name</th><th>Mobilnummer</th><th>Beitrag</th><th>Eingang</th><th>PDF</th><th>Status</th><th>Aktionen</th></tr>
+  {% for obj in objects %}
+  <tr class="klickbar" data-detail-modal="detail-modal"
+      data-name="{{ obj.name }}" data-adresse="{{ obj.adresse }}" data-mobil="{{ obj.mobilnummer }}"
+      data-kontoinhaber="{{ obj.kontoinhaber }}" data-iban="{{ obj.iban_maskiert }} (vollständig im PDF)"
+      data-beitrag="{{ obj.beitrag }} €" data-termin="{{ obj.get_zahlungstermin_display }}"
+      data-datum="{{ obj.erstellt_am|date:'d.m.Y H:i' }}">
+    <td>{{ obj.name }}</td>
+    <td>{{ obj.mobilnummer }}</td>
+    <td>{{ obj.beitrag }} €</td>
+    <td>{{ obj.erstellt_am|date:"d.m.Y H:i" }}</td>
+    <td>{% if obj.pdf_datei %}<a href="{% url 'admin_mitgliedsantrag_pdf' obj.pk %}" target="_blank" rel="noopener">PDF öffnen</a>{% else %}–{% endif %}</td>
+    <td>{% if obj.bearbeitet %}✔️ erledigt{% else %}offen{% endif %}</td>
+    <td class="aktionen">{% include "adminpanel/_inbox_aktionen.html" %}</td>
   </tr>
   {% empty %}
-  <tr><td colspan="6">Keine Mitgliedsanträge vorhanden.</td></tr>
+  <tr><td colspan="7">Keine Mitgliedsanträge.</td></tr>
   {% endfor %}
 </table>
+</div>
+{% include "adminpanel/_detail_modal.html" with modal_id="detail-modal" felder=detail_felder %}
 {% endblock %}

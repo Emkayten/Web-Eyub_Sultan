@@ -1,0 +1,11 @@
+<div id="{{ modal_id }}" class="modal" style="display:none;">
+  <div class="modal-content">
+    <span class="close-modal" role="button" aria-label="Schließen">&times;</span>
+    <h2>Details</h2>
+    <dl class="detail-liste">
+      {% for key, label in felder %}
+        <dt>{{ label }}</dt><dd data-field="{{ key }}"></dd>
+      {% endfor %}
+    </dl>
+  </div>
+</div>

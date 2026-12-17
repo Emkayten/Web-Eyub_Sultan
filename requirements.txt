@@ -1,7 +1,7 @@
-Django>=4.2
-Pillow
-django-modeltranslation
-django-allauth
-reportlab
-PyPDF2
-python-stdnum
+Django>=5.2,<5.3
+Pillow>=11
+reportlab>=4
+pypdf>=5
+python-stdnum>=1.20
+whitenoise>=6.7
+gunicorn>=23

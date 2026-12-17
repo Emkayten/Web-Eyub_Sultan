@@ -1,1 +1,20 @@
+# Python / Umgebungen
 venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Geheimnisse – niemals einchecken
+.env
+
+# Daten (gehören nicht ins Repository, sondern nur auf den Server + ins Backup)
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3.backup*
+media/
+private_media/
+staticfiles/
+.cache/
+
+# Lokale Editor-/Tool-Einstellungen
+.claude/

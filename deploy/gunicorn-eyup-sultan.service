@@ -1,0 +1,24 @@
+# /etc/systemd/system/eyup-sultan.service
+[Unit]
+Description=Eyüp Sultan Moschee Website (gunicorn)
+After=network.target
+
+[Service]
+User=eyupsultan
+Group=www-data
+WorkingDirectory=/srv/eyup-sultan/app
+EnvironmentFile=/srv/eyup-sultan/app/.env
+ExecStart=/srv/eyup-sultan/app/.venv/bin/gunicorn eyup_sultan_moschee.wsgi:application \
+    --bind 127.0.0.1:8001 --workers 3 --timeout 60 --access-logfile - --error-logfile -
+Restart=on-failure
+UMask=0027
+
+# Härtung
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/eyup-sultan/data
+
+[Install]
+WantedBy=multi-user.target

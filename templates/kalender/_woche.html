@@ -1,0 +1,17 @@
+<div class="kalender-grid">
+  {% for tag in wochentage %}
+    <div class="tag{% if tag.heute %} heute{% endif %}">
+      <strong>{{ tag.datum|date:"l" }}<br>{{ tag.datum|date:"d.m.Y" }}</strong>
+      {% for event in tag.events %}
+        <div class="event">
+          <strong>{{ event.title }}</strong>
+          {% if event.start_time %}{{ event.start_time|time:"H:i" }}{% endif %}
+          {% if event.end_time %} – {{ event.end_time|time:"H:i" }}{% endif %}
+          {% if event.description %}<p>{{ event.description|linebreaksbr }}</p>{% endif %}
+        </div>
+      {% empty %}
+        <p class="keine-termine">–</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</div>

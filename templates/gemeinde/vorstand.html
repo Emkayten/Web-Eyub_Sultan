@@ -1,22 +1,18 @@
 {% extends 'base.html' %}
+{% block title %}{{ ueberschrift }} – {{ block.super }}{% endblock %}
 
 {% block content %}
 <div class="vorstand-wrapper">
-  <h2>Unser Vorstand</h2>
-  <p class="vorstand-einleitung">
-    Lernen Sie die Menschen kennen, die sich engagiert für die Belange unserer Gemeinde einsetzen und mit Herz und Verantwortung unsere Moschee leiten.
-  </p>
-  {% for rollenname, mitglieder in gruppen.items %}
+  <h2>{{ ueberschrift }}</h2>
+  <p class="vorstand-einleitung">{{ einleitung }}</p>
+  {% for titel, mitglieder in gruppen %}
     {% if mitglieder %}
-      <h3 class="rollen-titel">
-        {% if rollenname == 'leiter' %}Leitung{% elif rollenname == 'verwaltung' %}Verwaltung{% else %}Vorstand{% endif %}
-      </h3>
-
+      {% if gruppen|length > 1 %}<h3 class="rollen-titel">{{ titel }}</h3>{% endif %}
       <div class="vorstand-grid">
         {% for person in mitglieder %}
           <div class="vorstand-karte">
             <div class="bild-wrapper">
-              <img src="{{ person.bild_url }}" alt="{{ person.name }}">
+              <img src="{{ person.bild_url }}" alt="{{ person.name }}" loading="lazy">
             </div>
             <div class="text-wrapper">
               <h4>{{ person.name }}</h4>
@@ -25,6 +21,8 @@
           </div>
         {% endfor %}
       </div>
+    {% elif leer_text %}
+      <p>{{ leer_text }}</p>
     {% endif %}
   {% endfor %}
 </div>

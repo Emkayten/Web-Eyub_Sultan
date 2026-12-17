@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Anfrage gesendet – {{ block.super }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/raumvermietung.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="raumvermietung-container danke-box">
+  <h2>Vielen Dank!</h2>
+  <p>Ihre Anfrage wurde übermittelt. Wir melden uns telefonisch oder per E-Mail bei Ihnen.</p>
+  <p><a href="{% url 'startseite' %}" class="btn">Zur Startseite</a></p>
+</div>
+{% endblock %}

@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Startseite – {{ block.super }}{% endblock %}
+
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/startseite.css' %}">
   <link rel="stylesheet" href="{% static 'css/kalender.css' %}">
@@ -14,7 +16,8 @@
   <div class="startseite-hero-content">
     <h1>Willkommen in der Eyüp Sultan Moschee Gersthofen</h1>
     <p>Unsere Moschee steht für Gemeinschaft, Frieden und spirituelles Wachstum.</p>
-    <a href="https://www.paypal.com/de/home" class="startseite-cta-button">Jetzt spenden</a>
+    {# TODO: Echten Spenden-Link (z. B. PayPal-Spendenbutton des Vereins) eintragen #}
+    <a href="https://www.paypal.com/de/home" class="startseite-cta-button" target="_blank" rel="noopener">Jetzt spenden</a>
   </div>
   <div class="startseite-hero-image">
     <img src="{% static 'images/hero.png' %}" alt="Eyüp Sultan Moschee Gersthofen">
@@ -83,47 +86,31 @@
   <h2>Neuigkeiten</h2>
   <div class="startseite-blog-slider">
     {% for neuigkeit in neuigkeiten %}
-      <div class="startseite-blog-card">
+      <a class="startseite-blog-card" href="{% url 'neuigkeit_detail' neuigkeit.pk %}">
         {% if neuigkeit.bild %}
-          <img src="{{ neuigkeit.bild.url }}" alt="{{ neuigkeit.titel }}">
+          <img src="{{ neuigkeit.bild.url }}" alt="{{ neuigkeit.titel }}" loading="lazy">
         {% endif %}
         <h3>{{ neuigkeit.titel }}</h3>
-        <p>{{ neuigkeit.inhalt|truncatewords:15}}</p>
-        
-      </div>
+        <small class="news-datum">{{ neuigkeit.erstellt_am|date:"d.m.Y" }}</small>
+        <p>{{ neuigkeit.inhalt|truncatewords:15 }}</p>
+        <span class="weiterlesen">Weiterlesen →</span>
+      </a>
     {% empty %}
       <p>Keine Neuigkeiten vorhanden.</p>
     {% endfor %}
   </div>
+  {% if neuigkeiten %}<p class="alle-link"><a href="{% url 'neuigkeiten_liste' %}">Alle Neuigkeiten ansehen</a></p>{% endif %}
 </section>
 
-
-<section class="kalender-container">
-  <h2>Kalender – Diese Woche</h2>
-
-  
-
-  <div class="kalender-grid">
-    {% for datum in wochentage %}
-      <div class="tag">
-        <strong>{{ datum|date:"l" }}<br>{{ datum|date:"d.m.Y" }}</strong>
-        {% for event in events %}
-          {% if event.date == datum %}
-            <div class="event">
-              <strong>{{ event.title }}</strong>
-              {% if event.start_time %}{{ event.start_time|time:"H:i" }}{% endif %}
-              {% if event.end_time %} – {{ event.end_time|time:"H:i" }}{% endif %}
-              {% if event.description %}<p>{{ event.description }}</p>{% endif %}
-            </div>
-          {% endif %}
-        {% endfor %}
-      </div>
-    {% endfor %}
+<section class="kalender-container" id="kalender">
+  <h2>Kalender – {{ wochenstart|date:"d.m." }} bis {{ wochenende|date:"d.m.Y" }}</h2>
+  <div class="wochen-navigation">
+    <a href="?start={{ prev_week|date:'Y-m-d' }}#kalender" class="button">← Vorherige Woche</a>
+    <a href="{% url 'wochenansicht' %}" class="button">Zum Kalender</a>
+    <a href="?start={{ next_week|date:'Y-m-d' }}#kalender" class="button">Nächste Woche →</a>
   </div>
+  {% include "kalender/_woche.html" %}
 </section>
-
-
-
 
 <!-- KURSE -->
 <section class="startseite-kurse">
@@ -144,23 +131,20 @@
 <section class="startseite-jugendgruppen">
   <h2>Jugendgruppen</h2>
   <p>Die Jugendgruppen finden regelmäßige Treffen am Freitag zu einem islamischen Vortrag statt. Außerhalb der Treffen veranstaltet unser Jugendvorstand Grillen, Hallenspiele und Reisen.</p>
-  <a href="https://www.instagram.com/ditib_jugend_gersthofen/" target="_blank">Instagram</a>
-  <a href="https://www.youtube.com/@DitibJugendGersthofen" target="_blank">YouTube</a>
+  <a href="https://www.instagram.com/ditib_jugend_gersthofen/" target="_blank" rel="noopener">Instagram</a>
+  <a href="https://www.youtube.com/@DitibJugendGersthofen" target="_blank" rel="noopener">YouTube</a>
 </section>
 
-<!-- YOUTUBE VIDEO -->
+<!-- YOUTUBE VIDEO (2-Klick-Lösung: YouTube wird erst nach Zustimmung geladen) -->
 <section class="video-section">
     <h2 class="section-title">Aktuelles Video</h2>
-    <div class="video-wrapper">
-      <iframe 
-        src="https://www.youtube.com/embed/ADteIh6lako" 
-        title="Aktuelles Video"
-        frameborder="0" 
-        allowfullscreen
-      ></iframe>
+    <div class="video-wrapper consent-embed" data-embed-src="https://www.youtube-nocookie.com/embed/ADteIh6lako" data-embed-title="Aktuelles Video">
+      <div class="consent-hinweis">
+        <p>Beim Abspielen werden Daten an YouTube (Google) übertragen. Mehr dazu in unserer <a href="{% url 'datenschutz' %}">Datenschutzerklärung</a>.</p>
+        <button type="button" class="consent-button">Video laden</button>
+      </div>
     </div>
-  </section>
-
+</section>
 
 </div>
 {% endblock %}

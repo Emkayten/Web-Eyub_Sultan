@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Downloads – {{ block.super }}{% endblock %}
+
 {% block extra_head %}
   <link rel="stylesheet" href="{% static 'css/downloads.css' %}">
 {% endblock %}
@@ -13,14 +15,14 @@
     <h2>Cenaze Fonlar</h2>
     <p>
       Camimizde mevcuttur.<br>
-      <a href="https://zsu-ev.eu/nasiluyeolunur.html#">https://zsu-ev.eu/nasiluyeolunur.html#</a><br>
-      Online Başvuru: <a href="https://cenazefonukayit.eu/">https://cenazefonukayit.eu/</a>
+      <a href="https://zsu-ev.eu/nasiluyeolunur.html" target="_blank" rel="noopener">https://zsu-ev.eu/nasiluyeolunur.html#</a><br>
+      Online Başvuru: <a href="https://cenazefonukayit.eu/" target="_blank" rel="noopener">https://cenazefonukayit.eu/</a>
     </p>
 
     <h3>Önemli!</h3>
     <p>
       Almanya cenaze tek ücretsiz istediği yere götürülüp, mezar yerin und defin masrafları Aile karşılıyor!<br>
-      <a href="https://zsu-ev.eu/cenazefonu.html">https://zsu-ev.eu/cenazefonu.html</a>
+      <a href="https://zsu-ev.eu/cenazefonu.html" target="_blank" rel="noopener">https://zsu-ev.eu/cenazefonu.html</a>
     </p>
 
 
@@ -32,8 +34,10 @@
       {% for d in downloads %}
         <li>
           {{ d.beschreibung }} –
-          <a href="{{ d.pdf.url }}" target="_blank">Herunterladen</a>
+          <a href="{{ d.pdf.url }}" target="_blank" rel="noopener">Herunterladen</a>
         </li>
+      {% empty %}
+        <li>Derzeit keine Downloads verfügbar.</li>
       {% endfor %}
     </ul>
   </section>

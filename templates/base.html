@@ -1,98 +1,91 @@
 <!DOCTYPE html>
-<html lang="de">
 {% load static %}
-
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eyüp Sultan Moschee Gersthofen</title>
+    <meta name="description" content="Eyüp Sultan Moschee Gersthofen – DITIB Türkisch Islamische Gemeinde zu Gersthofen e.V.">
+    <title>{% block title %}Eyüp Sultan Moschee Gersthofen{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     {% block extra_head %}{% endblock %}
 </head>
 <body>
     <header class="navbar">
         <div class="container">
             <div class="logo">
-                <a href="/">Eyüp Sultan Moschee</a>
+                <a href="{% url 'startseite' %}">Eyüp Sultan Moschee</a>
             </div>
-            
-            <button class="burger" id="burger">
+
+            <button class="burger" id="burger" type="button" aria-label="Menü öffnen" aria-controls="nav-menu" aria-expanded="false">
                 &#9776;
             </button>
-    
-            <nav id="nav-menu" class="nav-menu">
+
+            <nav id="nav-menu" class="nav-menu" aria-label="Hauptnavigation">
                 <ul class="nav-links">
-                    <li><a href="/">Startseite</a></li>
+                    <li><a href="{% url 'startseite' %}">Startseite</a></li>
                     <li class="dropdown">
-                        <a href="#">Gemeinde ▾</a>
+                        <a href="#" class="dropdown-toggle" aria-haspopup="true">Gemeinde ▾</a>
                         <ul class="dropdown-menu">
-                            <li><a href="/gemeinde/vorstand/">Unser Vorstand</a></li>
-                            <li><a href="/beauftragte">Unsere Beauftragten</a></li>
-                            <li><a href="/mitgliedsantrag">Mitgliedsbereich</a></li>
+                            <li><a href="{% url 'vorstand' %}">Unser Vorstand</a></li>
+                            <li><a href="{% url 'beauftragte' %}">Unsere Beauftragten</a></li>
+                            <li><a href="{% url 'neuigkeiten_liste' %}">Neuigkeiten</a></li>
+                            <li><a href="{% url 'wochenansicht' %}">Kalender</a></li>
+                            <li><a href="{% url 'mitgliedsantrag' %}">Mitglied werden</a></li>
+                            <li><a href="{% url 'raumvermietung_anfrage' %}">Raumvermietung</a></li>
                         </ul>
                     </li>
-                    <li><a href="/fuehrung/anmeldung">Moscheeführung-Anmeldung</a></li>
-                    <li><a href="/kontakt">Kontakt</a></li>
-                    <li><a href="/downloads">Downloads</a></li>
-                    <li><a href="/impressum">Impressum</a></li>
-                    {% if user.is_authenticated and is_admin %}
-                      <li><a href="{% url 'admin_benutzerverwaltung' %}">Adminpanel</a></li>
-                    {% endif %}
+                    <li><a href="{% url 'fuehrung_anfrage' %}">Moscheeführung</a></li>
+                    <li><a href="{% url 'kontakt' %}">Kontakt</a></li>
+                    <li><a href="{% url 'downloads' %}">Downloads</a></li>
                     {% if user.is_authenticated %}
-                      <li><a href="/accounts/logout/">Logout</a></li>
-                    {% else %}
-                      <li><a href="/accounts/login/">Login</a></li>
+                      {% if can_access_panel %}
+                        <li><a href="{% url 'admin_dashboard' %}">Adminpanel</a></li>
+                      {% endif %}
+                      <li>
+                        <form method="post" action="{% url 'logout' %}" class="logout-form">
+                          {% csrf_token %}
+                          <button type="submit" class="link-button">Logout</button>
+                        </form>
+                      </li>
                     {% endif %}
                 </ul>
-                <div class="language-switcher">
-                    <a href="#">DE</a> | 
-                    <a href="#">TR</a> | 
-                    <a href="#">EN</a> | 
-                    <a href="#">AR</a>
-                </div>
             </nav>
         </div>
     </header>
-    
 
     <main class="main-content">
-        {% block content %}
-        
-        {% endblock %}
+        {% if messages %}
+          <div class="site-messages" role="status">
+            {% for message in messages %}
+              <div class="site-message site-message-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
     </main>
 
-    <footer class="footer">
-        <p>© 2025 Eyüp Sultan Moschee Gersthofen</p>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-center">
+          <div class="footer-title">Eyüp Sultan Moschee Gersthofen</div>
+          <div class="footer-links">
+            <a href="{% url 'kontakt' %}">Kontakt</a>
+            <a href="{% url 'impressum' %}">Impressum</a>
+            <a href="{% url 'datenschutz' %}">Datenschutz</a>
+            <a href="{% url 'downloads' %}">Downloads</a>
+            {% if not user.is_authenticated %}<a href="{% url 'login' %}">Login</a>{% endif %}
+          </div>
+          <div class="footer-copy">© {% now "Y" %} DITIB Türkisch Islamische Gemeinde zu Gersthofen e.V.</div>
+        </div>
+        <div class="footer-social">
+          <a href="https://www.youtube.com/@DitibJugendGersthofen" target="_blank" rel="noopener" aria-label="YouTube">YouTube</a>
+          <a href="https://www.instagram.com/ditib_jugend_gersthofen/" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
+        </div>
+      </div>
     </footer>
 
     <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
 </body>
-
-<footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-center">
-        <div class="footer-title">Eyüp Sultan Moschee Gersthofen</div>
-        <div class="footer-links">
-          <a href="/kontakt">Kontakt</a>
-          <a href="/impressum">Impressum</a>
-          <a href="/downloads">Downloads</a>
-        </div>
-        <div class="footer-copy">© DITIB – Alle Rechte vorbehalten</div>
-      </div>
-      <div class="footer-social">
-        <a href="https://www.youtube.com/@DitibJugendGersthofen" target="_blank" rel="noopener" aria-label="YouTube">
-          <i class="fab fa-youtube"></i>
-        </a>
-        <a href="https://www.instagram.com/ditib_jugend_gersthofen/" target="_blank" rel="noopener" aria-label="Instagram">
-          <i class="fab fa-instagram"></i>
-        </a>
-      </div>
-    </div>
-  </footer>
-  
-  
-  
-  
 </html>

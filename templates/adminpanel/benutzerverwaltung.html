@@ -1,74 +1,94 @@
 {% extends 'adminpanel/adminpanel_base.html' %}
 
-
-
 {% block admin_content %}
-  <h1>Benutzerverwaltung</h1>
-  <form method="post">
-    {% csrf_token %}
-    <table>
-      <tr>
-        <th>Benutzername</th>
-        <th>Rollen</th>
-      </tr>
-      {% for profile in profiles %}
-      <tr>
-        <td>
-          <input type="text" value="{{ profile.user.username }}" readonly>
-        </td>
-        <td>
-          <select name="roles_{{ profile.id }}" multiple>
-            {% for role in roles %}
-              <option value="{{ role.id }}" {% if role in profile.roles.all %}selected{% endif %}>
-                {{ role.name }}
-              </option>
-            {% endfor %}
-          </select>
-        </td>
-      </tr>
-      {% endfor %}
-    </table>
-    <button type="submit" class="btn btn-primary">Speichern</button>
-    <button type="button" class="btn btn-secondary" id="add-user-btn">Neuen Benutzer anlegen</button>
+<h1>Benutzerverwaltung</h1>
 
-  </form>
+<h2>Rollen</h2>
+<p class="hinweis"><strong>admin</strong>: alles · <strong>verwaltung</strong>: Anfragen, Mitgliedsanträge, Vorstand, Kalender ·
+  <strong>media</strong>: Neuigkeiten, Downloads, Kalender · <strong>hoca</strong>: Kalender</p>
 
-  <div id="add-user-modal" class="modal" style="display: none;">
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="roles">
+  <div class="table-wrapper">
+  <table>
+    <tr><th>Benutzer</th><th>Rollen</th><th>Status</th></tr>
+    {% for profile in profiles %}
+    <tr>
+      <td>{{ profile.user.username }}{% if profile.user.is_superuser %} <small>(Superuser)</small>{% endif %}{% if profile.user == user %} <small>(Sie)</small>{% endif %}</td>
+      <td class="rollen-auswahl">
+        {% for role in roles %}
+          <label class="checkbox-label">
+            <input type="checkbox" name="roles_{{ profile.id }}" value="{{ role.id }}" {% if role in profile.roles.all %}checked{% endif %}>
+            {{ role.name }}
+          </label>
+        {% endfor %}
+      </td>
+      <td>
+        {% if not profile.user.is_active %}<span class="status status-rot">deaktiviert</span>
+        {% elif profile.is_locked_out %}<span class="status status-gelb">gesperrt bis {{ profile.lockout_until|time:"H:i" }}</span>
+        {% else %}<span class="status status-gruen">aktiv</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  <button type="submit" class="btn btn-primary">Rollen speichern</button>
+</form>
+
+<h2>Konten verwalten</h2>
+<div class="table-wrapper">
+<table>
+  <tr><th>Benutzer</th><th>Letzter Login</th><th>Aktionen</th></tr>
+  {% for profile in profiles %}
+  {% with u=profile.user %}
+  <tr>
+    <td>{{ u.username }}</td>
+    <td>{{ u.last_login|date:"d.m.Y H:i"|default:"nie" }}</td>
+    <td class="aktionen">
+      <a href="{% url 'admin_benutzer_passwort' u.pk %}" class="btn btn-secondary">Passwort setzen</a>
+      {% if profile.is_locked_out or profile.failed_attempts %}
+      <form method="post" action="{% url 'admin_benutzer_aktion' u.pk %}" class="inline-form">
+        {% csrf_token %}<input type="hidden" name="action" value="entsperren">
+        <button type="submit" class="btn btn-secondary">Entsperren</button>
+      </form>
+      {% endif %}
+      {% if u != user %}
+        {% if u.is_active %}
+        <form method="post" action="{% url 'admin_benutzer_aktion' u.pk %}" class="inline-form" data-confirm="{{ u.username }} deaktivieren?">
+          {% csrf_token %}<input type="hidden" name="action" value="deaktivieren">
+          <button type="submit" class="btn btn-secondary">Deaktivieren</button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'admin_benutzer_aktion' u.pk %}" class="inline-form">
+          {% csrf_token %}<input type="hidden" name="action" value="aktivieren">
+          <button type="submit" class="btn btn-secondary">Aktivieren</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{% url 'admin_benutzer_aktion' u.pk %}" class="inline-form" data-confirm="{{ u.username }} endgültig löschen?">
+          {% csrf_token %}<input type="hidden" name="action" value="loeschen">
+          <button type="submit" class="btn btn-danger">Löschen</button>
+        </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endwith %}
+  {% endfor %}
+</table>
+</div>
+
+<button type="button" class="btn btn-primary" data-open-modal="add-user-modal">Neuen Benutzer anlegen</button>
+
+<div id="add-user-modal" class="modal" style="display: {% if anlegen_offen %}flex{% else %}none{% endif %};">
   <div class="modal-content">
-    <span class="close-modal">&times;</span>
+    <span class="close-modal" role="button" aria-label="Schließen">&times;</span>
     <h2>Neuen Benutzer anlegen</h2>
-    <form id="add-user-form" method="post" action="{% url 'admin_benutzer_hinzufuegen' %}">
+    <form method="post" action="{% url 'admin_benutzer_hinzufuegen' %}" class="admin-form" novalidate>
       {% csrf_token %}
-      <label>Benutzername:</label>
-      <input type="text" name="username" required>
-      <label>Passwort:</label>
-      <input type="password" name="password" required>
-      <label>Passwort bestätigen:</label>
-      <input type="password" name="password2" required>
+      {% with form=anlegen_form %}{% include "partials/form_fields.html" %}{% endwith %}
+      <p class="hinweis">Passwort: mindestens 10 Zeichen, nicht nur Ziffern, kein gängiges Passwort.</p>
       <button type="submit" class="btn btn-primary">Anlegen</button>
     </form>
   </div>
 </div>
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  const addBtn = document.getElementById("add-user-btn");
-  const modal = document.getElementById("add-user-modal");
-  const closeBtn = modal.querySelector(".close-modal");
-
-  addBtn.addEventListener("click", function() {
-    modal.style.display = "flex";
-  });
-
-  closeBtn.addEventListener("click", function() {
-    modal.style.display = "none";
-  });
-
-  window.addEventListener("click", function(event) {
-    if (event.target == modal) {
-      modal.style.display = "none";
-    }
-  });
-});
-</script>
-
 {% endblock %}

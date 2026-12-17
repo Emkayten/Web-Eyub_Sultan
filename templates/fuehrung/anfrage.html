@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Moscheeführung – {{ block.super }}{% endblock %}
+
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/fuehrung.css' %}">
 {% endblock %}
@@ -10,44 +12,19 @@
     <h2 class="form-heading">Moscheeführung – Anmeldung</h2>
     <p class="form-description">
         Bitte füllen Sie das folgende Formular aus, um eine Führung anzumelden.
+        Führungen sind täglich zwischen 9:00 und 20:00 Uhr möglich.
     </p>
 
-    <form method="post">
+    <form method="post" novalidate>
         {% csrf_token %}
-        {{ form.non_field_errors }}
-
-        {% for field in form %}
-            <div class="form-field">
-                <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
-                {{ field }}
-                {% if field.errors %}
-                    <div class="form-error">{{ field.errors|striptags }}</div>
-                {% endif %}
-            </div>
-        {% endfor %}
+        {% include "partials/honeypot.html" %}
+        {% if form.non_field_errors %}<div class="form-error form-error-box">{{ form.non_field_errors|striptags }}</div>{% endif %}
+        {% include "partials/form_fields.html" %}
+        <p class="form-hinweis">Mehr dazu in unserer <a href="{% url 'datenschutz' %}">Datenschutzerklärung</a>. Pflichtfelder sind mit * markiert.</p>
 
         <div class="form-button-wrapper">
             <button type="submit" class="button-primary">Absenden</button>
         </div>
     </form>
 </div>
-
-<!-- Flatpickr CSS & JS einbinden -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-<!-- Flatpickr für Uhrzeit aktivieren -->
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    flatpickr("input[type='time']", {
-      enableTime: true,
-      noCalendar: true,
-      dateFormat: "H:i",
-      time_24hr: true,
-      minuteIncrement: 15,
-      minTime: "09:00",
-      maxTime: "20:00"
-    });
-  });
-</script>
 {% endblock %}

@@ -1163,3 +1163,99 @@ body {
   text-align: center;
 }
 
+
+/* ==========================================================================
+   Ergänzungen (Formulare, Meldungen, Datenschutz-Einbettungen, Adminpanel)
+   ========================================================================== */
+
+/* Spam-Falle unsichtbar machen (nicht display:none, sonst erkennen Bots es) */
+.hp-field { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+
+.site-messages { max-width: 900px; margin: 1rem auto 0; padding: 0 1rem; }
+.site-message { padding: .75rem 1rem; border-radius: 6px; margin-bottom: .5rem; background: #eef6ee; border: 1px solid #b6d8b6; color: #234d23; }
+.site-message-error { background: #fdecec; border-color: #f0b4b4; color: #7a1f1f; }
+.site-message-warning { background: #fff6e0; border-color: #f0d48a; color: #6b4e00; }
+
+.form-field { margin-bottom: 1rem; }
+.form-field label { display: block; font-weight: 600; margin-bottom: .3rem; }
+.form-field input:not([type=checkbox]):not([type=radio]), .form-field select, .form-field textarea {
+  width: 100%; padding: .55rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; box-sizing: border-box;
+}
+.form-field input[type=checkbox] { width: auto; margin-right: .4rem; }
+.form-field:has(> input[type=checkbox]) { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; gap: .4rem; flex-wrap: wrap; }
+.form-field:has(> input[type=checkbox]) label { font-weight: normal; flex: 1; }
+.form-field:has(> input[type=checkbox]) .form-error { flex-basis: 100%; order: -1; }
+.form-field.has-error input, .form-field.has-error textarea, .form-field.has-error select { border-color: #c0392b; }
+.form-error { color: #c0392b; font-size: .9rem; margin-top: .25rem; }
+.form-error-box { background: #fdecec; border: 1px solid #f0b4b4; padding: .6rem .8rem; border-radius: 6px; margin-bottom: 1rem; }
+.form-hinweis, .hinweis { font-size: .9rem; color: #666; }
+.help-text { color: #777; font-size: .85rem; }
+.hinweis-box { background: #fff8ec; border-left: 4px solid #d3aa7f; padding: .75rem 1rem; }
+
+.btn { display: inline-block; padding: .5rem 1rem; border-radius: 6px; background: #8b5e3c; color: #fff; text-decoration: none; border: 0; cursor: pointer; font: inherit; }
+.btn:hover { background: #6f4a2f; color: #fff; }
+.btn-danger, .admin-main button.btn-danger { background: #b03a2e; color: #fff; border: 0; padding: .4rem .8rem; border-radius: 5px; cursor: pointer; }
+.btn-danger:hover { background: #8e2d23; }
+
+/* Logout-Knopf sieht aus wie ein Link */
+.logout-form { display: inline; margin: 0; }
+.link-button { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
+
+/* Dropdown per Klick (Touch) */
+.dropdown.open .dropdown-menu { display: block; }
+
+/* Textseiten (Impressum, Datenschutz, Neuigkeit, Fehlerseiten) */
+.text-seite { max-width: 850px; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.65; }
+.text-seite h2 { margin-top: 1.75rem; font-size: 1.25rem; }
+.neuigkeit-bild { max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; }
+.news-datum { color: #888; display: block; margin: .25rem 0; }
+.fehler-seite { text-align: center; padding: 3rem 1rem; }
+.danke-wrapper { max-width: 700px; margin: 3rem auto; text-align: center; padding: 0 1rem; }
+
+/* Neuigkeiten-Karten als Links */
+a.startseite-blog-card { color: inherit; text-decoration: none; display: block; }
+a.startseite-blog-card:hover h3 { text-decoration: underline; }
+.weiterlesen { color: #8b5e3c; font-weight: 600; }
+.alle-link { text-align: center; margin-top: 1rem; }
+.news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+.pagination { display: flex; gap: 1rem; justify-content: center; margin: 1.5rem 0; }
+
+/* Kalender */
+.kalender-grid .tag.heute { outline: 2px solid #d3aa7f; }
+.keine-termine { color: #bbb; text-align: center; }
+
+/* 2-Klick-Einbettung (YouTube/Maps) */
+.consent-embed { position: relative; background: #f3ede6; border-radius: 8px; min-height: 220px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.consent-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 8px; }
+.kontakt-map.consent-embed { min-height: 300px; }
+.consent-hinweis { padding: 1.25rem; max-width: 520px; }
+.consent-button { background: #8b5e3c; color: #fff; border: 0; padding: .6rem 1.2rem; border-radius: 6px; cursor: pointer; font: inherit; }
+
+/* Unterschriftenfeld */
+.signature-canvas { width: 100%; max-width: 350px; height: 150px; border: 1px solid #999; border-radius: 6px; background: #fff; display: block; margin-bottom: .5rem; touch-action: none; }
+
+/* Adminpanel */
+.admin-sidebar h2 a { color: inherit; text-decoration: none; }
+.admin-sidebar .sidebar-titel { margin-top: 1rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.table-wrapper { overflow-x: auto; }
+.inline-form { display: inline-block; margin: 0 .25rem .25rem 0; }
+.aktionen { white-space: nowrap; }
+.aktionen .btn { padding: .4rem .8rem; font-size: .9rem; }
+tr.klickbar { cursor: pointer; }
+tr.wird-bearbeitet { background: #fff6e0; }
+.filter-leiste { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.filter-leiste a { padding: .3rem .8rem; border-radius: 999px; border: 1px solid #d3aa7f; text-decoration: none; color: #5c3d2e; }
+.filter-leiste a.aktiv { background: #d3aa7f; color: #fff; }
+.admin-form { max-width: 640px; margin-bottom: 2rem; }
+.dashboard-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.dashboard-karte { display: flex; flex-direction: column; padding: 1.25rem; border-radius: 10px; background: #f7f3ee; text-decoration: none; color: #5c3d2e; }
+.dashboard-karte.hat-offene { background: #fff1dc; border: 1px solid #d3aa7f; }
+.dashboard-zahl { font-size: 2rem; font-weight: 700; }
+.detail-liste dt { font-weight: 700; margin-top: .6rem; }
+.detail-liste dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.rollen-auswahl .checkbox-label { display: inline-flex; align-items: center; gap: .25rem; margin-right: .75rem; }
+.status { padding: .15rem .5rem; border-radius: 4px; font-size: .85rem; }
+.status-gruen { background: #e3f4e3; color: #245c24; }
+.status-gelb { background: #fff3cd; color: #6b4e00; }
+.status-rot { background: #fde2e2; color: #7a1f1f; }

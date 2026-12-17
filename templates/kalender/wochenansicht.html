@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block title %}Kalender – {{ block.super }}{% endblock %}
+
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/kalender.css' %}">
 {% endblock %}
@@ -11,26 +13,16 @@
 
   <div class="wochen-navigation">
     <a href="?start={{ prev_week|date:'Y-m-d' }}" class="button">← Vorherige Woche</a>
-    <a href="/kalender/" class="button">Aktuelle Woche</a>
+    <a href="{% url 'wochenansicht' %}" class="button">Aktuelle Woche</a>
     <a href="?start={{ next_week|date:'Y-m-d' }}" class="button">Nächste Woche →</a>
   </div>
 
-  <div class="kalender-grid">
-    {% for datum in wochentage %}
-      <div class="tag">
-        <strong>{{ datum|date:"l" }}<br>{{ datum|date:"d.m.Y" }}</strong>
-        {% for event in events %}
-          {% if event.date == datum %}
-            <div class="event">
-              <strong>{{ event.title }}</strong>
-              {% if event.start_time %}{{ event.start_time|time:"H:i" }}{% endif %}
-              {% if event.end_time %} – {{ event.end_time|time:"H:i" }}{% endif %}
-              {% if event.description %}<p>{{ event.description }}</p>{% endif %}
-            </div>
-          {% endif %}
-        {% endfor %}
-      </div>
-    {% endfor %}
-  </div>
+  {% include "kalender/_woche.html" %}
+</section>
+
+<section class="raumvermietung-anfrage">
+  <h2>Räume für Ihre Veranstaltung</h2>
+  <p>Sie möchten unsere Räumlichkeiten mieten? Stellen Sie eine unverbindliche Anfrage.</p>
+  <a href="{% url 'raumvermietung_anfrage' %}" class="btn">Jetzt Anfrage stellen</a>
 </section>
 {% endblock %}

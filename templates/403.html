@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Kein Zugriff – {{ block.super }}{% endblock %}
+{% block content %}
+<div class="text-seite fehler-seite">
+  <h1>Kein Zugriff</h1>
+  <p>Sie haben keine Berechtigung, diese Seite aufzurufen.</p>
+  <p><a href="{% url 'startseite' %}" class="btn">Zur Startseite</a></p>
+</div>
+{% endblock %}

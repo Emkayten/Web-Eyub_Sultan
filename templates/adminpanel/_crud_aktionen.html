@@ -1,0 +1,7 @@
+<a href="?edit={{ obj.id }}#formular" class="btn btn-secondary">Bearbeiten</a>
+<form method="post" class="inline-form" data-confirm="Wirklich löschen?">
+  {% csrf_token %}
+  <input type="hidden" name="id" value="{{ obj.id }}">
+  <input type="hidden" name="action" value="delete">
+  <button type="submit" class="btn btn-danger">Löschen</button>
+</form>

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Neuigkeiten – {{ block.super }}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/startseite.css' %}">{% endblock %}
+{% block content %}
+<section class="startseite-blog">
+  <h1>Neuigkeiten</h1>
+  <div class="startseite-blog-slider news-grid">
+    {% for neuigkeit in seite %}
+      <a class="startseite-blog-card" href="{% url 'neuigkeit_detail' neuigkeit.pk %}">
+        {% if neuigkeit.bild %}<img src="{{ neuigkeit.bild.url }}" alt="{{ neuigkeit.titel }}" loading="lazy">{% endif %}
+        <h3>{{ neuigkeit.titel }}</h3>
+        <small class="news-datum">{{ neuigkeit.erstellt_am|date:"d.m.Y" }}</small>
+        <p>{{ neuigkeit.inhalt|truncatewords:25 }}</p>
+        <span class="weiterlesen">Weiterlesen →</span>
+      </a>
+    {% empty %}
+      <p>Keine Neuigkeiten vorhanden.</p>
+    {% endfor %}
+  </div>
+  {% if seite.has_other_pages %}
+  <nav class="pagination" aria-label="Seiten">
+    {% if seite.has_previous %}<a href="?seite={{ seite.previous_page_number }}">← Neuere</a>{% endif %}
+    <span>Seite {{ seite.number }} von {{ seite.paginator.num_pages }}</span>
+    {% if seite.has_next %}<a href="?seite={{ seite.next_page_number }}">Ältere →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

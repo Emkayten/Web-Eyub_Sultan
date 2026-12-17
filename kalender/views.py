@@ -1,53 +1,43 @@
-from django.shortcuts import render, redirect
+from datetime import date, datetime, timedelta
+
+from django.shortcuts import render
 from django.utils import timezone
+
 from .models import Event
-from datetime import timedelta, datetime
-import logging
-from django.utils import timezone
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 
-logger = logging.getLogger(__name__)  # Logging initialisieren
+MIN_DATUM = date(2000, 1, 1)
+MAX_DATUM = date(2100, 12, 31)
 
-def wochenansicht(request):
-    start_param = request.GET.get('start')
-    logger.info(f"Empfangener start_param: {start_param}")
 
+def wochen_kontext(start_param: str | None) -> dict:
+    """Berechnet die anzuzeigende Woche (immer ab Montag) samt Terminen."""
+    heute = timezone.localdate()
+    wochenstart = None
     if start_param:
         try:
-            # Versuche das Datum zu parsen
             wochenstart = datetime.strptime(start_param, "%Y-%m-%d").date()
-            logger.info(f"Parsed wochenstart: {wochenstart}")
         except ValueError:
-            # Fallback: heutige Woche
-            logger.warning("Ungültiges Datumsformat! Fallback auf aktuelle Woche.")
-            heute = timezone.localdate()
-            wochenstart = heute - timedelta(days=heute.weekday())
-    else:
-        # Kein Parameter übergeben: Standard = aktuelle Woche
-        heute = timezone.localdate()
-        wochenstart = heute - timedelta(days=heute.weekday())
-        logger.info(f"Standard wochenstart: {wochenstart}")
+            wochenstart = None
+    if wochenstart is None or not (MIN_DATUM <= wochenstart <= MAX_DATUM):
+        wochenstart = heute
+    wochenstart = wochenstart - timedelta(days=wochenstart.weekday())  # auf Montag normalisieren
 
     wochenende = wochenstart + timedelta(days=6)
+    events = list(Event.objects.filter(date__range=[wochenstart, wochenende]).order_by('date', 'start_time'))
+    wochentage = []
+    for i in range(7):
+        tag = wochenstart + timedelta(days=i)
+        wochentage.append({"datum": tag, "events": [e for e in events if e.date == tag], "heute": tag == heute})
 
-    # Events laden
-    events = Event.objects.filter(date__range=[wochenstart, wochenende]).order_by('date', 'start_time')
-
-    # 7 Tage der Woche generieren
-    wochentage = [wochenstart + timedelta(days=i) for i in range(7)]
-
-    # Vorherige & nächste Woche
-    prev_week = wochenstart - timedelta(days=7)
-    next_week = wochenstart + timedelta(days=7)
-
-    context = {
-        "events": events,
+    return {
         "wochenstart": wochenstart,
         "wochenende": wochenende,
         "wochentage": wochentage,
-        "prev_week": prev_week,
-        "next_week": next_week,
+        "events": events,
+        "prev_week": wochenstart - timedelta(days=7),
+        "next_week": wochenstart + timedelta(days=7),
     }
-    return render(request, "kalender/wochenansicht.html", context)
 
+
+def wochenansicht(request):
+    return render(request, "kalender/wochenansicht.html", wochen_kontext(request.GET.get('start')))

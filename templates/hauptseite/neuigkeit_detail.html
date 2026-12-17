@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ neuigkeit.titel }} – {{ block.super }}{% endblock %}
+{% block content %}
+<article class="text-seite neuigkeit-detail">
+  <p><a href="{% url 'neuigkeiten_liste' %}">← Alle Neuigkeiten</a></p>
+  <h1>{{ neuigkeit.titel }}</h1>
+  <p class="news-datum">{{ neuigkeit.erstellt_am|date:"d.m.Y" }}</p>
+  {% if neuigkeit.bild %}
+    <img class="neuigkeit-bild" src="{{ neuigkeit.bild.url }}" alt="{{ neuigkeit.titel }}">
+  {% endif %}
+  <div class="neuigkeit-inhalt">{{ neuigkeit.inhalt|linebreaks }}</div>
+</article>
+{% endblock %}

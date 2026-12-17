@@ -1,194 +1,74 @@
-// JS Funktionen
-document.addEventListener('DOMContentLoaded', () => {
-    const burger = document.getElementById('burger');
-    const navMenu = document.getElementById('nav-menu');
+/* Allgemeine Seitenfunktionen. Jede Funktion prüft selbst, ob ihre Elemente vorhanden sind. */
+(function () {
+  "use strict";
 
-    burger.addEventListener('click', () => {
-        navMenu.classList.toggle('open');
+  // Burger-Menü (mobil)
+  var burger = document.getElementById("burger");
+  var navMenu = document.getElementById("nav-menu");
+  if (burger && navMenu) {
+    burger.addEventListener("click", function () {
+      var open = navMenu.classList.toggle("open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
     });
-});
-
-function openModal() {
-    document.getElementById("newsModal").style.display = "block";
-}
-
-function closeModal() {
-    document.getElementById("newsModal").style.display = "none";
-}
-
-// Modal schließen wenn außerhalb geklickt wird
-window.onclick = function(event) {
-  var modal = document.getElementById("newsModal");
-  if (event.target == modal) {
-    modal.style.display = "none";
   }
-}
 
-document.getElementById('newsForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    let formData = new FormData(this);
-
-    fetch('/neuigkeit-hinzufuegen/', {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
-        },
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.status === 'success') {
-            alert('Neuigkeit erfolgreich gespeichert!');
-            location.reload(); // Seite neu laden, um die Neuigkeit anzuzeigen
-        } else {
-            alert('Fehler beim Speichern!');
-        }
+  // Dropdown per Klick (wichtig für Touch-Geräte)
+  document.querySelectorAll(".dropdown-toggle").forEach(function (toggle) {
+    toggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      toggle.parentElement.classList.toggle("open");
     });
-});
+  });
 
+  // 2-Klick-Lösung für externe Einbettungen (YouTube, Google Maps)
+  document.querySelectorAll(".consent-embed").forEach(function (box) {
+    var btn = box.querySelector(".consent-button");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var iframe = document.createElement("iframe");
+      iframe.src = box.dataset.embedSrc;
+      iframe.title = box.dataset.embedTitle || "Eingebetteter Inhalt";
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.setAttribute("loading", "lazy");
+      iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      iframe.style.border = "0";
+      iframe.width = "100%";
+      iframe.height = box.dataset.embedHeight || "100%";
+      box.innerHTML = "";
+      box.appendChild(iframe);
+    });
+  });
 
-  
-  document.addEventListener("DOMContentLoaded", () => {
-    const thumbnails = document.querySelectorAll(".news-thumbnail");
-    const mainImage = document.querySelector(".main-news-image");
-    const title = document.querySelector(".main-news-text h2");
-    const text = document.querySelector(".main-news-text p");
-  
-    const data = [...thumbnails].map((thumb) => ({
-      image: thumb.src,
-      title: thumb.alt,
-      text: thumb.dataset.text || "Hier könnte Ihr Text stehen",
-    }));
-  
-    thumbnails.forEach((thumb, i) => {
-      thumb.addEventListener("click", () => {
-        thumbnails.forEach(t => t.classList.remove("active"));
-        thumb.classList.add("active");
-  
-        mainImage.src = data[i].image;
-        title.textContent = data[i].title;
-        text.textContent = data[i].text;
+  // Detail-Modals im Adminpanel: Zeile anklicken -> Daten aus data-*-Attributen anzeigen
+  document.querySelectorAll("[data-detail-modal]").forEach(function (row) {
+    row.addEventListener("click", function (e) {
+      if (e.target.closest("form, a, button")) return;
+      var modal = document.getElementById(row.dataset.detailModal);
+      if (!modal) return;
+      modal.querySelectorAll("[data-field]").forEach(function (el) {
+        el.textContent = row.dataset[el.dataset.field] || "–";
       });
-    });
-  });
-  
-  const thumbnails = document.querySelectorAll('.thumbnail');
-  const active = document.getElementById('activeNews');
-  const title = document.getElementById('activeTitle');
-  const text = document.getElementById('activeText');
-  const button = document.getElementById('activeButton');
-
-  thumbnails.forEach((t, i) => {
-    t.addEventListener('click', () => {
-      active.style.backgroundImage = t.style.backgroundImage;
-      title.textContent = t.dataset.title;
-      text.textContent = t.dataset.text;
-      button.href = t.dataset.link;
+      modal.style.display = "flex";
     });
   });
 
-  let index = 0;
-  setInterval(() => {
-    index = (index + 1) % thumbnails.length;
-    thumbnails[index].click();
-  }, 7000);
-
-  window.onload = function () {
-  const canvas = document.getElementById("signature-pad");
-  const input = document.getElementById("unterschrift-input");
-  const ctx = canvas.getContext("2d");
-  let drawing = false;
-
-  canvas.addEventListener("mousedown", e => {
-    drawing = true;
-    ctx.beginPath();
-    ctx.moveTo(e.offsetX, e.offsetY);
+  // Allgemeine Modals schließen
+  document.querySelectorAll(".modal").forEach(function (modal) {
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal || e.target.closest(".close-modal")) modal.style.display = "none";
+    });
+  });
+  document.querySelectorAll("[data-open-modal]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var modal = document.getElementById(btn.dataset.openModal);
+      if (modal) modal.style.display = "flex";
+    });
   });
 
-  canvas.addEventListener("mousemove", e => {
-    if (drawing) {
-      ctx.lineTo(e.offsetX, e.offsetY);
-      ctx.stroke();
-    }
+  // Sicherheitsabfrage vor dem Löschen
+  document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      if (!window.confirm(form.dataset.confirm)) e.preventDefault();
+    });
   });
-
-  canvas.addEventListener("mouseup", () => {
-    drawing = false;
-    input.value = canvas.toDataURL("image/png").split(',')[1];
-  });
-
-  canvas.addEventListener("mouseleave", () => {
-    if (drawing) {
-      drawing = false;
-      input.value = canvas.toDataURL("image/png").split(',')[1];
-    }
-  });
-
-  function touchHandler(e) {
-    e.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const touch = e.touches[0];
-    if (!drawing) {
-      drawing = true;
-      ctx.beginPath();
-      ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
-    } else {
-      ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
-      ctx.stroke();
-    }
-  }
-
-  canvas.addEventListener("touchstart", touchHandler);
-  canvas.addEventListener("touchmove", touchHandler);
-  canvas.addEventListener("touchend", () => {
-    drawing = false;
-    input.value = canvas.toDataURL("image/png").split(',')[1];
-  });
-
-  window.clearPad = function () {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    input.value = "";
-  };
-};
-
-
-document.addEventListener("DOMContentLoaded", function () {
-  var neuigkeitenThumbSlider = new Swiper(".thumb-slider", {
-    spaceBetween: 10,
-    slidesPerView: 4,
-    freeMode: true,
-    watchSlidesProgress: true,
-  });
-
-  var neuigkeitenMainSlider = new Swiper(".main-slider", {
-    spaceBetween: 10,
-    navigation: {
-      nextEl: ".swiper-button-next",
-      prevEl: ".swiper-button-prev",
-    },
-    thumbs: {
-      swiper: neuigkeitenThumbSlider,
-    },
-  });
-});
-
-document.addEventListener("DOMContentLoaded", function() {
-  const addBtn = document.getElementById("add-user-btn");
-  const modal = document.getElementById("add-user-modal");
-  const closeBtn = modal.querySelector(".close-modal");
-
-  addBtn.addEventListener("click", () => {
-    modal.style.display = "flex";
-  });
-
-  closeBtn.addEventListener("click", () => {
-    modal.style.display = "none";
-  });
-
-  window.addEventListener("click", (e) => {
-    if (e.target == modal) {
-      modal.style.display = "none";
-    }
-  });
-});
+})();

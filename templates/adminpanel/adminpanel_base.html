@@ -1,34 +1,46 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block title %}Adminpanel – {{ block.super }}{% endblock %}
+
 {% block extra_head %}
+  <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="adminpanel-container">
   <aside class="admin-sidebar">
-    <h2>Adminpanel</h2>
+    <h2><a href="{% url 'admin_dashboard' %}">Adminpanel</a></h2>
     <nav>
       <ul>
-        <li><a href="{% url 'admin_benutzerverwaltung' %}">Benutzerverwaltung</a></li>
+        <li><a href="{% url 'admin_dashboard' %}">Übersicht</a></li>
+        {% if is_verwaltung %}
+        <li class="sidebar-titel">Anfragen</li>
         <li><a href="{% url 'admin_kontakt' %}">Kontakt</a></li>
         <li><a href="{% url 'admin_fuehrung' %}">Moscheeführungen</a></li>
-        <li><a href="{% url 'admin_mitgliedsantrag' %}">Mitgleiderantrag</a></li>
-        <li><a href="{% url 'admin_vorstand' %}">Vorstand</a></li>
+        <li><a href="{% url 'admin_raumvermietung' %}">Raumvermietung</a></li>
+        <li><a href="{% url 'admin_mitgliedsantrag' %}">Mitgliedsanträge</a></li>
+        {% endif %}
+        <li class="sidebar-titel">Inhalte</li>
+        {% if is_media %}
         <li><a href="{% url 'admin_neuigkeiten' %}">Neuigkeiten</a></li>
         <li><a href="{% url 'admin_downloads' %}">Downloads</a></li>
+        {% endif %}
+        {% if is_verwaltung %}
+        <li><a href="{% url 'admin_vorstand' %}">Vorstand &amp; Beauftragte</a></li>
+        {% endif %}
         <li><a href="{% url 'admin_kalender' %}">Kalender</a></li>
-
-        <!-- weitere Links, später einfach hier hinzufügen -->
+        {% if is_admin %}
+        <li class="sidebar-titel">System</li>
+        <li><a href="{% url 'admin_benutzerverwaltung' %}">Benutzerverwaltung</a></li>
+        {% endif %}
       </ul>
     </nav>
   </aside>
 
-  <main class="admin-main">
-    {% block admin_content %}
-    <!-- Hier wird der dynamische Inhalt jeder Unterseite reingerendert -->
-    {% endblock %}
-  </main>
+  <section class="admin-main">
+    {% block admin_content %}{% endblock %}
+  </section>
 </div>
 {% endblock %}

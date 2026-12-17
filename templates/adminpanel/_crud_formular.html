@@ -1,0 +1,9 @@
+<h2 id="formular">{% if edit_obj %}„{{ edit_obj }}“ bearbeiten{% else %}{{ neu_titel }}{% endif %}</h2>
+<form method="post" enctype="multipart/form-data" class="admin-form" novalidate>
+  {% csrf_token %}
+  {% if edit_obj %}<input type="hidden" name="id" value="{{ edit_obj.id }}">{% endif %}
+  {% if form.non_field_errors %}<div class="form-error form-error-box">{{ form.non_field_errors|striptags }}</div>{% endif %}
+  {% include "partials/form_fields.html" %}
+  <button type="submit" class="btn btn-primary">{% if edit_obj %}Speichern{% else %}Hinzufügen{% endif %}</button>
+  {% if edit_obj %}<a href="?" class="btn btn-secondary">Abbrechen</a>{% endif %}
+</form>

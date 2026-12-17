@@ -1,8 +1,9 @@
 {% extends 'base.html' %}
-
+{% block title %}Nachricht gesendet – {{ block.super }}{% endblock %}
 {% block content %}
 <div class="danke-wrapper">
   <h2>Vielen Dank für Ihre Nachricht!</h2>
-  <p>Vielen Dank für Ihre Nachricht. Wir melden uns schnellstmöglich bei Ihnen.</p>
+  <p>Wir melden uns schnellstmöglich bei Ihnen.</p>
+  <p><a href="{% url 'startseite' %}" class="btn">Zur Startseite</a></p>
 </div>
 {% endblock %}

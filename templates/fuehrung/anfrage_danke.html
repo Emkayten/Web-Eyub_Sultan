@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Anmeldung gesendet – {{ block.super }}{% endblock %}
 {% block content %}
-<div class="danke-seite">
+<div class="danke-wrapper">
     <h2>Vielen Dank für Ihre Anmeldung!</h2>
-    <p>Wir werden Ihre Anfrage so bald wie möglich bearbeiten.</p>
+    <p>Wir werden Ihre Anfrage so bald wie möglich bearbeiten und uns bei Ihnen melden.</p>
+    <p><a href="{% url 'startseite' %}" class="btn">Zur Startseite</a></p>
 </div>
 {% endblock %}

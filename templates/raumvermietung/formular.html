@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Raumvermietung – {{ block.super }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/raumvermietung.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="raumvermietung-container">
+  <h1>Raumvermietung – Anfrage</h1>
+  <p>Sie möchten unsere Räumlichkeiten für eine Feier oder Veranstaltung nutzen? Senden Sie uns eine unverbindliche Anfrage – wir melden uns bei Ihnen.</p>
+  <form method="post" class="raumvermietung-form" novalidate>
+    {% csrf_token %}
+    {% include "partials/honeypot.html" %}
+    {% if form.non_field_errors %}<div class="form-error form-error-box">{{ form.non_field_errors|striptags }}</div>{% endif %}
+    {% include "partials/form_fields.html" %}
+    <p class="form-hinweis">Mehr dazu in unserer <a href="{% url 'datenschutz' %}">Datenschutzerklärung</a>. Pflichtfelder sind mit * markiert.</p>
+    <button type="submit">Anfrage absenden</button>
+  </form>
+</div>
+{% endblock %}

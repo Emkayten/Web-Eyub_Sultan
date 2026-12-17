@@ -1,21 +1,13 @@
-from .models import UserProfile
+from .permissions import ADMIN, HOCA, MEDIA, VERWALTUNG, get_user_roles
+
 
 def user_roles_context(request):
-    is_admin = False
-    is_verwaltung = False
-    is_media = False
-    is_hoca = False
-
-    if request.user.is_authenticated:
-        user_roles = request.user.userprofile.roles.values_list('name', flat=True)
-        is_admin = 'admin' in user_roles
-        is_verwaltung = 'verwaltung' in user_roles
-        is_media = 'media' in user_roles
-        is_hoca = 'hoca' in user_roles
-
+    roles = get_user_roles(request.user) if hasattr(request, "user") else set()
+    is_admin = ADMIN in roles
     return {
         'is_admin': is_admin,
-        'is_verwaltung': is_verwaltung,
-        'is_media': is_media,
-        'is_hoca': is_hoca,
+        'is_verwaltung': is_admin or VERWALTUNG in roles,
+        'is_media': is_admin or MEDIA in roles,
+        'is_hoca': is_admin or HOCA in roles,
+        'can_access_panel': bool(roles),
     }
